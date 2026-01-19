@@ -481,8 +481,8 @@ def list_files():
             }
             files.append(file_info)
 
-        # Sort by expiry time (most remaining time first)
-        files.sort(key=lambda x: x["expires_in"], reverse=True)
+        # Optimization: Sorting is now handled by the database (metadata->>'expires_at')
+        # This is faster (O(n) vs O(n log n) in app) and fixes lexicographical sorting bugs.
 
         return jsonify({"success": True, "files": files})
     except Exception as e:
