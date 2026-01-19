@@ -328,7 +328,7 @@ def upload_file():
 
         app.logger.error(traceback.format_exc())
         return (
-            jsonify({"success": False, "message": f"❌ Upload failed: {str(e)}"}),
+            jsonify({"success": False, "message": "❌ Upload failed: Internal Server Error"}),
             500,
         )
 
