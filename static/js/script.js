@@ -523,12 +523,16 @@ async function loadFiles() {
                 }
                 
                 const row = document.createElement('tr');
+
+                // Helper to escape double quotes for attributes
+                const escapeAttr = (s) => s.replace(/"/g, '&quot;');
+
                 row.innerHTML = `
                     <td>
                         <div class="file-cell">
                             <span class="file-icon">${icon}</span>
                             <span class="file-name" role="button" tabindex="0" data-tooltip="${escapeHtml(file.name)}">${escapeHtml(displayName)}</span>
-                            <button class="btn btn-sm btn-link copy-btn p-0" title="Copy filename">📋</button>
+                            <button class="btn btn-sm btn-link copy-btn p-0" title="Copy filename" aria-label="Copy filename: ${escapeAttr(file.name)}">📋</button>
                         </div>
                     </td>
                     <td>${formatFileSize(file.size)}</td>
@@ -536,9 +540,9 @@ async function loadFiles() {
                     <td><span class="badge ${file.expires_in === 'Expired' ? 'bg-danger' : 'bg-warning text-dark'}">${file.expires_in || 'Unknown'}</span></td>
                     <td>
                         <div class="action-btns">
-                            ${getShareToken(file.file_id) ? `<button class="btn btn-sm btn-outline-info share-btn" data-token="${escapeHtml(getShareToken(file.file_id))}" title="Copy share link">🔗</button>` : '<span class="action-placeholder"></span>'}
-                            <button class="btn btn-sm btn-outline-primary email-pkg-btn" data-fileid="${escapeHtml(file.file_id)}" data-displayname="${escapeHtml(file.name)}" title="Download for Email">📧</button>
-                            <button class="btn btn-sm btn-outline-danger delete-btn" data-fileid="${escapeHtml(file.file_id)}" data-displayname="${escapeHtml(file.name)}" title="Delete file">🗑️</button>
+                            ${getShareToken(file.file_id) ? `<button class="btn btn-sm btn-outline-info share-btn" data-token="${escapeHtml(getShareToken(file.file_id))}" title="Copy share link" aria-label="Copy share link for ${escapeAttr(file.name)}">🔗</button>` : '<span class="action-placeholder"></span>'}
+                            <button class="btn btn-sm btn-outline-primary email-pkg-btn" data-fileid="${escapeHtml(file.file_id)}" data-displayname="${escapeHtml(file.name)}" title="Download for Email" aria-label="Download email package for ${escapeAttr(file.name)}">📧</button>
+                            <button class="btn btn-sm btn-outline-danger delete-btn" data-fileid="${escapeHtml(file.file_id)}" data-displayname="${escapeHtml(file.name)}" title="Delete file" aria-label="Delete file ${escapeAttr(file.name)}">🗑️</button>
                         </div>
                     </td>
                 `;
@@ -551,9 +555,10 @@ async function loadFiles() {
                 });
                 
                 // Copy filename button
-                row.querySelector('.copy-btn')?.addEventListener('click', async () => {
+                row.querySelector('.copy-btn')?.addEventListener('click', async (e) => {
                     try {
                         await navigator.clipboard.writeText(file.name);
+                        animateCopyButton(e.target.closest('.copy-btn'), '✓', '📋');
                         showToast('📋 Filename copied to clipboard!', true);
                     } catch {
                         showToast('❌ Could not copy to clipboard.', false);
@@ -562,10 +567,12 @@ async function loadFiles() {
                 
                 // Share link button (uses localStorage cached token)
                 row.querySelector('.share-btn')?.addEventListener('click', async (evt) => {
-                    const token = evt.target.dataset.token;
+                    const btn = evt.target.closest('.share-btn');
+                    const token = btn.dataset.token;
                     const shareUrl = `${window.location.origin}/share/${token}`;
                     try {
                         await navigator.clipboard.writeText(shareUrl);
+                        animateCopyButton(btn, '✓', '🔗');
                         showToast('🔗 Share link copied to clipboard!', true);
                     } catch {
                         showToast('❌ Could not copy share link.', false);
@@ -1114,6 +1121,28 @@ document.querySelectorAll('.toggle-password').forEach(btn => {
 });
 
 // ================== UI UTILITIES ==================
+function animateCopyButton(btn, successIcon = '✓', originalIcon) {
+    if (!originalIcon) originalIcon = btn.textContent;
+
+    // Lock width to prevent layout shift
+    const width = btn.offsetWidth;
+    btn.style.width = `${width}px`;
+    btn.style.display = 'inline-block';
+    btn.style.textAlign = 'center';
+
+    // Change icon
+    btn.textContent = successIcon;
+    btn.classList.add('text-success');
+    btn.disabled = true;
+
+    setTimeout(() => {
+        btn.textContent = originalIcon;
+        btn.classList.remove('text-success');
+        btn.disabled = false;
+        btn.style.width = '';
+    }, 2000);
+}
+
 function showToast(message, success = true) {
     const container = document.getElementById('toast-container');
     if (!container) return;
