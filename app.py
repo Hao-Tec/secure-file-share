@@ -482,7 +482,7 @@ def list_files():
             files.append(file_info)
 
         # Sort by expiry time (most remaining time first)
-        files.sort(key=lambda x: x["expires_in"], reverse=True)
+        # Sorted by DB query for performance and correctness
 
         return jsonify({"success": True, "files": files})
     except Exception as e:
