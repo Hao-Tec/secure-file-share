@@ -527,8 +527,8 @@ async function loadFiles() {
                     <td>
                         <div class="file-cell">
                             <span class="file-icon">${icon}</span>
-                            <span class="file-name" role="button" tabindex="0" data-tooltip="${escapeHtml(file.name)}">${escapeHtml(displayName)}</span>
-                            <button class="btn btn-sm btn-link copy-btn p-0" title="Copy filename">📋</button>
+                            <span class="file-name" role="button" tabindex="0" data-tooltip="${escapeAttr(file.name)}">${escapeHtml(displayName)}</span>
+                            <button class="btn btn-sm btn-link copy-btn p-0" aria-label="Copy filename: ${escapeAttr(file.name)}" data-tooltip="Copy filename">📋</button>
                         </div>
                     </td>
                     <td>${formatFileSize(file.size)}</td>
@@ -536,9 +536,9 @@ async function loadFiles() {
                     <td><span class="badge ${file.expires_in === 'Expired' ? 'bg-danger' : 'bg-warning text-dark'}">${file.expires_in || 'Unknown'}</span></td>
                     <td>
                         <div class="action-btns">
-                            ${getShareToken(file.file_id) ? `<button class="btn btn-sm btn-outline-info share-btn" data-token="${escapeHtml(getShareToken(file.file_id))}" title="Copy share link">🔗</button>` : '<span class="action-placeholder"></span>'}
-                            <button class="btn btn-sm btn-outline-primary email-pkg-btn" data-fileid="${escapeHtml(file.file_id)}" data-displayname="${escapeHtml(file.name)}" title="Download for Email">📧</button>
-                            <button class="btn btn-sm btn-outline-danger delete-btn" data-fileid="${escapeHtml(file.file_id)}" data-displayname="${escapeHtml(file.name)}" title="Delete file">🗑️</button>
+                            ${getShareToken(file.file_id) ? `<button class="btn btn-sm btn-outline-info share-btn" data-token="${escapeAttr(getShareToken(file.file_id))}" aria-label="Copy share link for ${escapeAttr(file.name)}" data-tooltip="Copy share link">🔗</button>` : '<span class="action-placeholder"></span>'}
+                            <button class="btn btn-sm btn-outline-primary email-pkg-btn" data-fileid="${escapeAttr(file.file_id)}" data-displayname="${escapeAttr(file.name)}" aria-label="Download email package for ${escapeAttr(file.name)}" data-tooltip="Download for Email">📧</button>
+                            <button class="btn btn-sm btn-outline-danger delete-btn" data-fileid="${escapeAttr(file.file_id)}" data-displayname="${escapeAttr(file.name)}" aria-label="Delete file: ${escapeAttr(file.name)}" data-tooltip="Delete file">🗑️</button>
                         </div>
                     </td>
                 `;
@@ -1159,6 +1159,15 @@ function formatFileSize(bytes) {
     const sizes = ['B', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
+
+function escapeAttr(text) {
+    if (!text) return '';
+    return text.replace(/&/g, '&amp;')
+               .replace(/"/g, '&quot;')
+               .replace(/'/g, '&#39;')
+               .replace(/</g, '&lt;')
+               .replace(/>/g, '&gt;');
 }
 
 function escapeHtml(text) {
