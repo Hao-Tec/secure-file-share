@@ -1,0 +1,4 @@
+## 2024-05-21 - Enforcing Secrets in Flask Config
+**Vulnerability:** The application used a hardcoded fallback for `SECRET_KEY` in `config.py`, which was evaluated at import time. This posed a risk of deploying to production with the insecure default key if the environment variable was missing, and made testing configuration changes difficult.
+**Learning:** Class attributes in Python configuration objects are evaluated at definition time. Using `@property` allows for runtime evaluation of environment variables, enabling strict validation (raising errors) in production while maintaining fallback defaults in development.
+**Prevention:** Use `@property` in Flask configuration classes to validate sensitive environment variables like `SECRET_KEY` and raise explicit errors if they are missing in production environments.

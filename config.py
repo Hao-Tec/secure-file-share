@@ -10,7 +10,9 @@ load_dotenv()
 class Config:
     """Base configuration class."""
 
-    SECRET_KEY = os.environ.get("SECRET_KEY") or "dev-fallback-key-change-in-production"
+    # SECRET_KEY is handled by subclasses to ensure security
+    SECRET_KEY = None
+
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max file size
     ALLOWED_EXTENSIONS = {
@@ -107,12 +109,24 @@ class DevelopmentConfig(Config):
 
     DEBUG = True
 
+    @property
+    def SECRET_KEY(self):
+        """Return env SECRET_KEY or a default dev key."""
+        return os.environ.get("SECRET_KEY") or "dev-fallback-key-change-in-production"
+
 
 class ProductionConfig(Config):
     """Production configuration."""
 
     DEBUG = False
-    # In production, SECRET_KEY MUST be set via environment variable
+
+    @property
+    def SECRET_KEY(self):
+        """Return env SECRET_KEY or raise error if missing."""
+        key = os.environ.get("SECRET_KEY")
+        if not key:
+            raise ValueError("CRITICAL SECURITY ERROR: SECRET_KEY environment variable is not set in production deployment.")
+        return key
 
 
 def get_config():
