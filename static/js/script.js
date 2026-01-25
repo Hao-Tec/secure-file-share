@@ -121,6 +121,25 @@ document.addEventListener('mouseleave', (e) => {
     }
 }, true);
 
+// Keyboard support for tooltips
+document.addEventListener('focusin', (e) => {
+    const target = e.target.closest('[data-tooltip], [title]');
+    if (target) {
+        const text = getTooltipText(target);
+        if (text) {
+            currentTooltipTarget = target;
+            showCustomTooltip(target, text);
+        }
+    }
+}, true);
+
+document.addEventListener('focusout', (e) => {
+    const target = e.target.closest('[data-tooltip], [title]');
+    if (target) {
+        hideCustomTooltip();
+    }
+}, true);
+
 // Safety listeners - hide tooltip on scroll, blur, or Escape key
 window.addEventListener('scroll', hideCustomTooltip, true);
 window.addEventListener('blur', hideCustomTooltip);
