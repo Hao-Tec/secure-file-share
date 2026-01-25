@@ -6,11 +6,14 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
+# Default insecure key for development only
+DEFAULT_SECRET_KEY = "dev-fallback-key-change-in-production"
+
 
 class Config:
     """Base configuration class."""
 
-    SECRET_KEY = os.environ.get("SECRET_KEY") or "dev-fallback-key-change-in-production"
+    SECRET_KEY = os.environ.get("SECRET_KEY") or DEFAULT_SECRET_KEY
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max file size
     ALLOWED_EXTENSIONS = {
@@ -113,6 +116,16 @@ class ProductionConfig(Config):
 
     DEBUG = False
     # In production, SECRET_KEY MUST be set via environment variable
+
+    def __init__(self):
+        super().__init__()
+        # Ensure a secure secret key is set in production
+        if self.SECRET_KEY == DEFAULT_SECRET_KEY:
+            raise ValueError(
+                "CRITICAL SECURITY ERROR: You are running in production mode but "
+                "SECRET_KEY is not set or is using the insecure default. "
+                "Please set the SECRET_KEY environment variable to a secure random string."
+            )
 
 
 def get_config():

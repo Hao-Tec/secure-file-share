@@ -1,0 +1,4 @@
+## 2024-05-23 - Flask Production Config Validation
+**Vulnerability:** The application used a fallback `SECRET_KEY` in `ProductionConfig` if the environment variable was missing, leading to potential session hijacking risks.
+**Learning:** Flask configuration classes are often just containers. Validation logic placed in `__init__` only works if the config loader explicitly instantiates the class (e.g. `config = ProductionConfig()`). If `app.config.from_object` is used with the class itself, `__init__` is never called. In this repo, `get_config()` explicitly instantiates the class, making `__init__` a valid place for validation.
+**Prevention:** Always verify how configuration is loaded. Enforce critical security settings (like `SECRET_KEY`) by raising errors during startup if they are missing in production environments.
