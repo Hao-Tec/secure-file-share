@@ -527,8 +527,8 @@ async function loadFiles() {
                     <td>
                         <div class="file-cell">
                             <span class="file-icon">${icon}</span>
-                            <span class="file-name" role="button" tabindex="0" data-tooltip="${escapeHtml(file.name)}">${escapeHtml(displayName)}</span>
-                            <button class="btn btn-sm btn-link copy-btn p-0" title="Copy filename">📋</button>
+                            <span class="file-name" role="button" tabindex="0" data-tooltip="${escapeAttr(file.name)}">${escapeHtml(displayName)}</span>
+                            <button class="btn btn-sm btn-link copy-btn p-0" title="Copy filename" aria-label="Copy filename ${escapeAttr(file.name)}">📋</button>
                         </div>
                     </td>
                     <td>${formatFileSize(file.size)}</td>
@@ -536,9 +536,9 @@ async function loadFiles() {
                     <td><span class="badge ${file.expires_in === 'Expired' ? 'bg-danger' : 'bg-warning text-dark'}">${file.expires_in || 'Unknown'}</span></td>
                     <td>
                         <div class="action-btns">
-                            ${getShareToken(file.file_id) ? `<button class="btn btn-sm btn-outline-info share-btn" data-token="${escapeHtml(getShareToken(file.file_id))}" title="Copy share link">🔗</button>` : '<span class="action-placeholder"></span>'}
-                            <button class="btn btn-sm btn-outline-primary email-pkg-btn" data-fileid="${escapeHtml(file.file_id)}" data-displayname="${escapeHtml(file.name)}" title="Download for Email">📧</button>
-                            <button class="btn btn-sm btn-outline-danger delete-btn" data-fileid="${escapeHtml(file.file_id)}" data-displayname="${escapeHtml(file.name)}" title="Delete file">🗑️</button>
+                            ${getShareToken(file.file_id) ? `<button class="btn btn-sm btn-outline-info share-btn" data-token="${escapeAttr(getShareToken(file.file_id))}" title="Copy share link" aria-label="Copy share link for ${escapeAttr(file.name)}">🔗</button>` : '<span class="action-placeholder"></span>'}
+                            <button class="btn btn-sm btn-outline-primary email-pkg-btn" data-fileid="${escapeAttr(file.file_id)}" data-displayname="${escapeAttr(file.name)}" title="Download for Email" aria-label="Download email package for ${escapeAttr(file.name)}">📧</button>
+                            <button class="btn btn-sm btn-outline-danger delete-btn" data-fileid="${escapeAttr(file.file_id)}" data-displayname="${escapeAttr(file.name)}" title="Delete file" aria-label="Delete file ${escapeAttr(file.name)}">🗑️</button>
                         </div>
                     </td>
                 `;
@@ -1161,10 +1161,20 @@ function formatFileSize(bytes) {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
 }
 
+function escapeAttr(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    // Reusing the robust regex-based escaping from escapeAttr which is safer
+    // than DOM manipulation for both content and attributes
+    return escapeAttr(text);
 }
 
 function getFileIcon(filename) {
