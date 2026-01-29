@@ -2,8 +2,9 @@
 
 import os
 import re
+import secrets
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from typing import Tuple
 
@@ -80,14 +81,18 @@ except Exception as e:
 
 def create_metadata(original_filename: str) -> dict:
     """Create metadata for a newly uploaded file."""
-    share_token = uuid.uuid4().hex[:12]  # 12 char share token
-    now = datetime.utcnow()
+    share_token = secrets.token_urlsafe(16)  # ~22 char secure token
+    now = datetime.now(timezone.utc)
     expires = now + timedelta(days=FILE_EXPIRY_DAYS)
+
+    # Format as ISO 8601 with 'Z' suffix for consistency with existing data/code
+    now_str = now.replace(tzinfo=None).isoformat() + "Z"
+    expires_str = expires.replace(tzinfo=None).isoformat() + "Z"
 
     metadata = {
         "original_name": original_filename,
-        "uploaded_at": now.isoformat() + "Z",
-        "expires_at": expires.isoformat() + "Z",
+        "uploaded_at": now_str,
+        "expires_at": expires_str,
         "downloads": 0,
         "share_token": share_token,
     }
