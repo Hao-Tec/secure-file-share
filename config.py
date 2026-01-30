@@ -112,7 +112,14 @@ class ProductionConfig(Config):
     """Production configuration."""
 
     DEBUG = False
-    # In production, SECRET_KEY MUST be set via environment variable
+
+    def __init__(self):
+        # In production, SECRET_KEY MUST be set via environment variable
+        if (
+            not self.SECRET_KEY
+            or self.SECRET_KEY == "dev-fallback-key-change-in-production"
+        ):
+            raise ValueError("SECRET_KEY environment variable must be set in production.")
 
 
 def get_config():
