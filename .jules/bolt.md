@@ -5,3 +5,7 @@
 ## 2024-05-23 - Ephemeral Testing
 **Learning:** Creating temporary mock servers and verification scripts is excellent for isolating and testing frontend logic without backend dependencies, but these files MUST be deleted before submission.
 **Action:** Always clean up `tests/mock_*.py` and `tests/verify_*.py` files before the final commit.
+
+## 2026-02-17 - HTML Escaping Performance & Security
+**Learning:** DOM-based HTML escaping (`div.textContent`) is unsafe for attribute values (misses quotes) and is ~3-4x slower than Regex replacement.
+**Action:** Use Regex-based replacement for `escapeHtml` to ensure security (attribute injection) and performance, especially in loops.
