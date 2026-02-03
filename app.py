@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from io import BytesIO
 from typing import Tuple
 
+import secrets
 from flask import Flask, request, render_template, send_file, jsonify
 from flask_wtf.csrf import CSRFProtect
 from flask_limiter import Limiter
@@ -80,7 +81,8 @@ except Exception as e:
 
 def create_metadata(original_filename: str) -> dict:
     """Create metadata for a newly uploaded file."""
-    share_token = uuid.uuid4().hex[:12]  # 12 char share token
+    # Use 128-bit entropy for share token (approx 22 URL-safe chars)
+    share_token = secrets.token_urlsafe(16)
     now = datetime.utcnow()
     expires = now + timedelta(days=FILE_EXPIRY_DAYS)
 
